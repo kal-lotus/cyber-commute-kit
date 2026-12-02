@@ -1,0 +1,61 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-and-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Bash syntax
+        run: |
+          bash -n server/install.sh
+          bash -n server/verify.sh
+          bash -n server/uninstall.sh
+          bash -n server/cyber-browser-start.sh
+          bash -n server/cyber-browser-control
+
+      - name: Run ShellCheck
+        run: |
+          shellcheck \
+            server/install.sh \
+            server/verify.sh \
+            server/uninstall.sh \
+            server/cyber-browser-start.sh \
+            server/cyber-browser-control
+
+      - name: Validate PowerShell syntax
+        shell: pwsh
+        run: |
+          $failed = $false
+          Get-ChildItem windows -Filter *.ps1 | ForEach-Object {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile(
+              $_.FullName,
+              [ref]$tokens,
+              [ref]$errors
+            )
+            if ($errors.Count -gt 0) {
+              $failed = $true
+              $errors | ForEach-Object { Write-Error "$($_.Extent.File): $($_.Message)" }
+            }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Reject obvious secret material
+        run: |
+          if grep -RInE \
+            --exclude-dir=.git \
+            --exclude='validate.yml' \
+            '(BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY|tailscale-auth-key|oauth[_-]?token|client_secret[[:space:]]*[:=])' \
+            .; then
+            echo 'Possible secret material found.' >&2
+            exit 1
+          fi

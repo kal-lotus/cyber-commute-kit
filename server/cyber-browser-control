@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+readonly unit="cyber-browser.service"
+
+case "${1:-}" in
+  start)
+    systemctl start "$unit"
+    ;;
+  stop)
+    systemctl stop "$unit"
+    ;;
+  restart)
+    systemctl restart "$unit"
+    ;;
+  status)
+    systemctl is-active "$unit"
+    ;;
+  *)
+    echo "Usage: cyber-browser-control {start|stop|restart|status}" >&2
+    exit 2
+    ;;
+esac

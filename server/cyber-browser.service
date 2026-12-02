@@ -1,0 +1,33 @@
+[Unit]
+Description=Private on-demand VPS browser
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cyber-browser
+Group=cyber-browser
+Environment=HOME=/var/lib/cyber-browser
+ExecStart=/opt/cyber-commute/cyber-browser-start.sh
+KillMode=control-group
+TimeoutStopSec=15
+RuntimeMaxSec=45min
+MemoryHigh=800M
+MemoryMax=1100M
+MemorySwapMax=256M
+CPUQuota=100%
+TasksMax=256
+UMask=0077
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+LockPersonality=yes
+RestrictRealtime=yes
+ReadWritePaths=/var/lib/cyber-browser
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

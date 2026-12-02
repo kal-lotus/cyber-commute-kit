@@ -1,0 +1,35 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.mobileconfig
+id_rsa*
+id_ed25519*
+
+# Browser/device state
+profile/
+browser-profile/
+.venv/
+*.pid
+*.log
+*.out
+*.har
+*.pcap
+*.plist
+
+# Captures and generated artifacts
+screenshots/
+captures/
+*.png
+*.jpg
+*.jpeg
+
+# Editor/OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
